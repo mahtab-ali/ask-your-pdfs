@@ -1,0 +1,1 @@
+Add email-code sign-in to the Flutter app using nestcore_flutter: signUpWithEmail/verifySignUp for new users, signInWithEmail/verifySignIn for returning ones. One sign-in screen: email field, then a six-digit code field. Keep the session. Don't touch anything else.
