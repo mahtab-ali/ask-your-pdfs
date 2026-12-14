@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:nestcore_flutter/nestcore_flutter.dart';
 
 import 'main.dart';
 
-/// The signed-in user's PDFs in the private 'docs' bucket.
+/// The signed-in user's PDFs in the private 'docs' bucket, each with its
+/// status in the 'docs' collection: queued, processing, ready or failed.
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key});
 
@@ -13,7 +17,14 @@ class LibraryScreen extends StatefulWidget {
 
 class _LibraryScreenState extends State<LibraryScreen> {
   final _bucket = nestcore.storage.from('docs');
+  final _collection = nestcore.collections.from('docs');
   List<Map<String, dynamic>> _files = [];
+
+  /// Collection documents by storage path (the document's title is the file name).
+  final Map<String, AiDocument> _docs = {};
+
+  /// Ingest calls the server refused (e.g. 403 when userIngest is off), by path.
+  final Map<String, String> _ingestErrors = {};
   bool _loading = true;
   bool _uploading = false;
   String? _error;
@@ -30,8 +41,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
     setState(() => _loading = true);
     try {
       final items = await _bucket.list();
+      final page = await _collection.listDocuments(limit: 100);
       setState(() {
         _files = items.whereType<Map>().map((m) => Map<String, dynamic>.from(m)).toList();
+        for (final d in page.documents.reversed) {
+          final key = _keyFor(d);
+          if (key != null) _docs[key] = d;
+        }
         _error = null;
       });
     } catch (e) {
@@ -48,24 +64,85 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final picked = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['pdf']);
     if (picked.isEmpty) return;
     final file = picked.first;
+    final path = 'user-${user.id}/${file.name}';
     setState(() => _uploading = true);
     try {
       final bytes = await file.xFile.readAsBytes();
-      final path = 'user-${user.id}/${file.name}';
       await _bucket.upload(path: path, bytes: bytes, contentType: 'application/pdf', upsert: true);
       debugPrint('uploaded docs/$path (${bytes.length} bytes)');
       await _refresh();
     } catch (e) {
       debugPrint('upload error: $e');
       setState(() => _error = e.toString());
+      return;
     } finally {
       if (mounted) setState(() => _uploading = false);
     }
+    await _ingest(path, file.name);
   }
 
-  String _nameOf(Map<String, dynamic> f) {
-    final n = (f['name'] ?? f['path'] ?? f['key'] ?? '').toString();
-    return n.split('/').last;
+  /// Hand the stored file to the collection, then poll until it is ready or failed.
+  Future<void> _ingest(String path, String name) async {
+    setState(() {
+      _ingestErrors.remove(path);
+      _docs.remove(path);
+    });
+    try {
+      var doc = await _collection.ingest(
+        AiDocumentSource.storage(bucket: 'docs', path: path),
+        title: name,
+        metadata: {'path': path},
+      );
+      _show(path, doc);
+      while (!doc.isDone && mounted) {
+        await Future<void>.delayed(const Duration(seconds: 1));
+        doc = await _collection.getDocument(doc.id);
+        _show(path, doc);
+      }
+    } on NestCoreException catch (e) {
+      final msg = '${e.statusCode ?? ''} ${e.code ?? ''} ${e.message}'.trim();
+      debugPrint('ingest refused: $msg');
+      setState(() => _ingestErrors[path] = msg);
+    }
+  }
+
+  void _show(String path, AiDocument doc) {
+    final prev = _docs[path];
+    if (prev?.status != doc.status) {
+      debugPrint('ingest ${doc.title}: ${doc.status}'
+          '${doc.isReady ? ' (${doc.chunkCount} chunks)' : ''}'
+          '${doc.error != null ? ' — ${doc.error}' : ''}');
+    }
+    if (mounted) setState(() => _docs[path] = doc);
+  }
+
+  String? _keyFor(AiDocument d) {
+    final p = d.metadata['path'];
+    if (p is String) return p;
+    final ref = d.sourceRef;
+    if (ref == null) return null;
+    return ref.startsWith('docs/') ? ref.substring(5) : ref;
+  }
+
+  String _pathOf(Map<String, dynamic> f) => (f['path'] ?? f['name'] ?? f['key'] ?? '').toString();
+
+  Widget _status(String path) {
+    final scheme = Theme.of(context).colorScheme;
+    final refused = _ingestErrors[path];
+    if (refused != null) {
+      return Text('ingest refused: $refused', style: TextStyle(color: scheme.error));
+    }
+    final doc = _docs[path];
+    if (doc == null) return const Text('not in the collection yet');
+    return switch (doc.status) {
+      'ready' => Text('ready · ${doc.chunkCount} chunks', style: TextStyle(color: Colors.green.shade700)),
+      'failed' => Text('failed: ${doc.error ?? 'unknown error'}', style: TextStyle(color: scheme.error)),
+      _ => Row(children: [
+          const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 2)),
+          const SizedBox(width: 8),
+          Text(doc.status),
+        ]),
+    };
   }
 
   @override
@@ -89,28 +166,22 @@ class _LibraryScreenState extends State<LibraryScreen> {
         child: ListView(
           padding: const EdgeInsets.only(bottom: 96),
           children: [
-            ListTile(
-              dense: true,
-              title: Text('Signed in as ${nestcore.auth.currentUser?.email ?? ''}'),
-            ),
+            ListTile(dense: true, title: Text('Signed in as ${nestcore.auth.currentUser?.email ?? ''}')),
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
               ),
-            if (_loading)
+            if (_loading && _files.isEmpty)
               const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
             else if (_files.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(32),
-                child: Center(child: Text('No PDFs yet')),
-              )
+              const Padding(padding: EdgeInsets.all(32), child: Center(child: Text('No PDFs yet')))
             else
               for (final f in _files)
                 ListTile(
                   leading: const Icon(Icons.picture_as_pdf),
-                  title: Text(_nameOf(f)),
-                  subtitle: Text('${((f['size'] ?? f['metadata']?['size'] ?? 0) as num) ~/ 1024} KB'),
+                  title: Text(_pathOf(f).split('/').last),
+                  subtitle: _status(_pathOf(f)),
                 ),
           ],
         ),
