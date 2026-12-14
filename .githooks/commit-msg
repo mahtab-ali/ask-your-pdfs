@@ -1,0 +1,5 @@
+#!/bin/sh
+# Project rule: no AI attribution in commit messages.
+f="$1"
+grep -v -E '^(Co-[Aa]uthored-[Bb]y: Claude|Claude-Session:|.{0,4} ?Generated with \[?Claude Code)' "$f" > "$f.strip"
+mv "$f.strip" "$f"

@@ -1,0 +1,3 @@
+*.sql text eol=lf
+CLAUDE.md text eol=lf
+prompts/*.md text eol=lf
