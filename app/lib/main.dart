@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nestcore_flutter/nestcore_flutter.dart';
 
+import 'library_screen.dart';
 import 'sign_in_screen.dart';
 
 late final NestCoreClient nestcore;
@@ -41,25 +42,8 @@ class AuthGate extends StatelessWidget {
         if (nestcore.auth.state is AuthInitialState) {
           return const Scaffold(body: Center(child: CircularProgressIndicator()));
         }
-        return nestcore.auth.isAuthenticated ? const HomeScreen() : const SignInScreen();
+        return nestcore.auth.isAuthenticated ? const LibraryScreen() : const SignInScreen();
       },
-    );
-  }
-}
-
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Ask Your PDFs'),
-        actions: [
-          IconButton(icon: const Icon(Icons.logout), tooltip: 'Sign out', onPressed: () => nestcore.auth.signOut()),
-        ],
-      ),
-      body: Center(child: Text('Signed in as ${nestcore.auth.currentUser?.email ?? ''}')),
     );
   }
 }

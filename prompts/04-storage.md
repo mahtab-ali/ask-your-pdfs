@@ -1,0 +1,1 @@
+Create a private storage bucket 'docs'. Add a pick-a-PDF button that uploads the file to docs at user-<uid>/<filename> with bucket.upload(path:, bytes:, contentType:). The user must be signed in when it runs. Show the upload in the library list. Don't make the bucket public.
