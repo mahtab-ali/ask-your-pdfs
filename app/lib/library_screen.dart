@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:nestcore_flutter/nestcore_flutter.dart';
 
+import 'chat_screen.dart';
 import 'main.dart';
 import 'search_screen.dart';
 
@@ -152,6 +153,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
       appBar: AppBar(
         title: const Text('My PDFs'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.chat_bubble_outline),
+            tooltip: 'Ask',
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ChatScreen())),
+          ),
           IconButton(
             icon: const Icon(Icons.search),
             tooltip: 'Search',

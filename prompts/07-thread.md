@@ -1,0 +1,1 @@
+Add a chat screen. Create a thread per user, run it with the 'docs' collection attached, and stream the reply. System text: answer only from the provided passages, cite them with [1], [2], and say you don't know if the passages don't cover it. Render the [n] markers as tappable chips that open the cited passage with its document title.
