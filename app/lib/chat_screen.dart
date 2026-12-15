@@ -141,17 +141,21 @@ class _ChatScreenState extends State<ChatScreen> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('[${c.index}] ${c.title ?? 'Untitled'}', style: Theme.of(context).textTheme.titleMedium),
-            if (c.sourceRef != null) Text(c.sourceRef!.split('/').last, style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: 12),
-            Text(c.snippet),
-          ],
+      builder: (sheetContext) => ConstrainedBox(
+        // A passage can be longer than the screen: cap the sheet and let it scroll.
+        constraints: BoxConstraints(maxHeight: MediaQuery.of(sheetContext).size.height * 0.8),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('[${c.index}] ${c.title ?? 'Untitled'}', style: Theme.of(context).textTheme.titleMedium),
+              if (c.sourceRef != null) Text(c.sourceRef!.split('/').last, style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 12),
+              Text(c.snippet),
+            ],
+          ),
         ),
       ),
     );
