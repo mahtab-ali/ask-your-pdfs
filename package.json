@@ -1,0 +1,19 @@
+{
+  "name": "ask-your-pdfs",
+  "private": true,
+  "description": "Ask Your PDFs: a Flutter app on Nestcore that answers from your own PDFs and cites the passage behind every answer.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "verify:02": "node verify/02_key.mjs",
+    "verify:03": "node verify/03_auth.mjs",
+    "verify:04": "node verify/04_storage.mjs",
+    "verify:05": "node verify/05_collection.mjs",
+    "verify:06": "node verify/06_ingest.mjs",
+    "verify:07": "node verify/07_search.mjs",
+    "verify:08": "node verify/08_thread.mjs",
+    "verify:09": "node verify/09_tests.mjs",
+    "verify:10": "node verify/10_usage.mjs"
+  }
+}
