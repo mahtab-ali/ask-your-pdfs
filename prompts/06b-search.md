@@ -1,0 +1,1 @@
+Add a search screen that searches the 'docs' collection as the signed-in user with collections.from('docs').search(). Show each result's document title and sourceRef, chunk number, score, similarity, keywordMatch and the highlight. Add a switch that sets minSimilarity to 0.3, and show how many results came back.

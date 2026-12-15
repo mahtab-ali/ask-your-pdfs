@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:nestcore_flutter/nestcore_flutter.dart';
 
 import 'main.dart';
+import 'search_screen.dart';
 
 /// The signed-in user's PDFs in the private 'docs' bucket, each with its
 /// status in the 'docs' collection: queued, processing, ready or failed.
@@ -151,6 +152,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
       appBar: AppBar(
         title: const Text('My PDFs'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.search),
+            tooltip: 'Search',
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SearchScreen())),
+          ),
           IconButton(icon: const Icon(Icons.logout), tooltip: 'Sign out', onPressed: () => nestcore.auth.signOut()),
         ],
       ),
