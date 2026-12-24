@@ -3,7 +3,7 @@
 A Flutter app on [Nestcore](https://nestcore.io) that answers questions from **your own PDFs** and
 cites the passage behind every answer. Tap a `[n]` marker and you see the exact text it came from.
 
-Built step by step on camera in episode 5 of the Nestcore series. Every prompt sent to the agent is in
+Built step by step on camera in [episode 5 of the Nestcore series](https://youtu.be/A35Yianri9o). Every prompt sent to the agent is in
 [`prompts/`](prompts/), every step has a git tag to check out, and every step has a script that tells you
 PASS or FAIL against **your own** project.
 
@@ -15,20 +15,18 @@ PASS or FAIL against **your own** project.
 
 ## Follow along
 
-<!-- Times are the planned chapter times from the script. Check them against the published video. -->
-
 | Step | Video | Prompt | Checkpoint | Verify | At the end of the step you should see |
 |---|---|---|---|---|---|
-| 01 How "chat with your PDF" works | 0:56 | none (diagram) | none | none | The idea: PDF → chunks → vectors → the closest passages go to the model, which cites them |
-| 02 Put the key on the server | 1:56 | none (Studio: Settings → AI → Providers) | `git checkout step-02-key` | `npm run verify:02` | No AI key anywhere in `app/`; the app holds only the project URL and anon key |
-| 03 Sign-in, and the Test Mode trap | 3:06 | [03-auth.md](prompts/03-auth.md) | `git checkout step-03-auth` | `npm run verify:03` | Email code sign-in on one screen; the session survives a restart |
-| 04 Make every upload private | 4:06 | [04-storage.md](prompts/04-storage.md) | `git checkout step-04-storage` | `npm run verify:04` | A private `docs` bucket; each user sees only their own `user-<uid>/` files |
-| 05 The collection | 5:06 | [05-collection.md](prompts/05-collection.md) | `git checkout step-05-collection` | `npm run verify:05` | Collection `docs` (400 / 60) with **Let signed-in users add documents** ticked |
-| 06 Feed it a PDF | 6:16 | [06-ingest.md](prompts/06-ingest.md) | `git checkout step-06-ingest` | `npm run verify:06` | `handbook.pdf` goes queued → processing → ready; a scanned PDF goes to failed |
-| 07 Search it before you chat | 7:46 | [06b-search.md](prompts/06b-search.md) | `git checkout step-07-search` | `npm run verify:07` | Scored passages with similarity, keyword match and highlight; `minSimilarity 0.3` drops the junk |
-| 08 Make it cite its sources | 9:06 | [07-thread.md](prompts/07-thread.md) | `git checkout step-08-thread` | `npm run verify:08` | Citations arrive before the first word; every `[n]` opens its passage |
-| 09 Break it on purpose | 10:36 | [08-tests.md](prompts/08-tests.md) | `git checkout step-09-tests` | `npm run verify:09` | A second user finds none of the first user's documents |
-| 10 What it cost, and shipping it | 12:06 | none (Studio: Usage, Traces, Branches) | `git checkout step-10-usage` | `npm run verify:10` | Every reply carries its model, tokens and cost; the promotion preview, not applied |
+| 01 How "chat with your PDF" works | [1:18](https://youtu.be/A35Yianri9o?t=78) | none (diagram) | none | none | The idea: PDF → chunks → vectors → the closest passages go to the model, which cites them |
+| 02 Put the key on the server | [2:12](https://youtu.be/A35Yianri9o?t=132) | none (Studio: Settings → AI → Providers) | `git checkout step-02-key` | `npm run verify:02` | No AI key anywhere in `app/`; the app holds only the project URL and anon key |
+| 03 Sign-in, and the Test Mode trap | [3:21](https://youtu.be/A35Yianri9o?t=201) | [03-auth.md](prompts/03-auth.md) | `git checkout step-03-auth` | `npm run verify:03` | Email code sign-in on one screen; the session survives a restart |
+| 04 Make every upload private | [4:23](https://youtu.be/A35Yianri9o?t=263) | [04-storage.md](prompts/04-storage.md) | `git checkout step-04-storage` | `npm run verify:04` | A private `docs` bucket; each user sees only their own `user-<uid>/` files |
+| 05 The collection | [5:05](https://youtu.be/A35Yianri9o?t=305) | [05-collection.md](prompts/05-collection.md) | `git checkout step-05-collection` | `npm run verify:05` | Collection `docs` (400 / 60) with **Let signed-in users add documents** ticked |
+| 06 Feed it a PDF | [5:57](https://youtu.be/A35Yianri9o?t=357) | [06-ingest.md](prompts/06-ingest.md) | `git checkout step-06-ingest` | `npm run verify:06` | `handbook.pdf` goes queued → processing → ready; a scanned PDF goes to failed |
+| 07 Search it before you chat | [7:16](https://youtu.be/A35Yianri9o?t=436) | [06b-search.md](prompts/06b-search.md) | `git checkout step-07-search` | `npm run verify:07` | Scored passages with similarity, keyword match and highlight; `minSimilarity 0.3` drops the junk |
+| 08 Make it cite its sources | [8:16](https://youtu.be/A35Yianri9o?t=496) | [07-thread.md](prompts/07-thread.md) | `git checkout step-08-thread` | `npm run verify:08` | Citations arrive before the first word; every `[n]` opens its passage |
+| 09 Break it on purpose | [9:28](https://youtu.be/A35Yianri9o?t=568) | [08-tests.md](prompts/08-tests.md) | `git checkout step-09-tests` | `npm run verify:09` | A second user finds none of the first user's documents |
+| 10 What it cost, and shipping it | [10:56](https://youtu.be/A35Yianri9o?t=656) | none (Studio: Usage, Traces, Branches) | `git checkout step-10-usage` | `npm run verify:10` | Every reply carries its model, tokens and cost; the promotion preview, not applied |
 
 Things that went wrong on camera, with the exact messages, are in [GOTCHAS.md](GOTCHAS.md).
 
@@ -111,7 +109,7 @@ GOTCHAS.md  the real failures from the recording, with exact messages
 ## Episodes
 
 - Episode 2, connect the agent: [youtu.be/4WZlt2xhkm8](https://youtu.be/4WZlt2xhkm8)
-- Episode 5, this build: <!-- EPISODE_5_URL --> link added when the video is published
+- Episode 5, this build: [youtu.be/A35Yianri9o](https://youtu.be/A35Yianri9o)
 
 ## License
 
